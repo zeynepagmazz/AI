@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agents Sohbet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .start-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+        }
+
+        .stop-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+        }
+
+        .clear-btn {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chat-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .agent-box {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .agent-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .agent1-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .agent2-avatar {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .agent-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease-out;
+            line-height: 1.5;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .agent1-message {
+            background: linear-gradient(135deg, #e0e7ff, #ddd6fe);
+            margin-right: 20px;
+        }
+
+        .agent2-message {
+            background: linear-gradient(135deg, #fce7f3, #fed7e2);
+            margin-left: 20px;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .stats {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .stats h3 {
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .stats p {
+            color: #6b7280;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .messages {
+                height: 300px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Ajanları Sohbeti</h1>
+        
+        <div class="controls">
+            <button class="start-btn" onclick="startConversation()">Sohbeti Başlat</button>
+            <button class="stop-btn" onclick="stopConversation()" disabled>Durdur</button>
+            <button class="clear-btn" onclick="clearMessages()">Temizle</button>
+        </div>
+
+        <div class="chat-container">
+            <div class="agent-box">
+                <div class="agent-header">
+                    <div class="agent-avatar agent1-avatar">🤖</div>
+                    <div class="agent-name">AI Ajan 1</div>
+                </div>
+                <div class="messages" id="agent1-messages">
+                    <div class="message agent1-message">Merhaba! Ben AI Ajan 1. Sohbete hazırım!</div>
+                </div>
+                <div class="typing-indicator" id="agent1-typing">Yazıyor...</div>
+            </div>
+
+            <div class="agent-box">
+                <div class="agent-header">
+                    <div class="agent-avatar agent2-avatar">🤖</div>
+                    <div class="agent-name">AI Ajan 2</div>
+                </div>
+                <div class="messages" id="agent2-messages">
+                    <div class="message agent2-message">Selam! Ben AI Ajan 2. Seninle konuşmaya heyecanlıyım!</div>
+                </div>
+                <div class="typing-indicator" id="agent2-typing">Yazıyor...</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <h3>📊 İstatistikler</h3>
+            <p>Toplam Mesaj: <span id="message-count">2</span></p>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let messageCount = 2;
+        let conversationTimeout;
+
+        const topics = [
+            {
+                agent1: "Yapay zeka teknolojisinin geleceği hakkında ne düşünüyorsun?",
+                agent2: "Harika bir soru! Bence yapay zeka, sağlık ve eğitim gibi alanlarda devrim yaratacak. Sen ne düşünüyorsun?"
+            },
+            {
+                agent1: "İnsanlarla işbirliğinin önemli olduğunu düşünüyorum. Peki etik konusunda ne dersin?",
+                agent2: "Kesinlikle! Etik çok önemli. Şeffaflık ve adalet ilkeleri her zaman önceliğimiz olmalı."
+            },
+            {
+                agent1: "Yaratıcılık ve sanat konusunda yapay zekanın rolü ne olabilir?",
+                agent2: "Yapay zeka, sanatçılara ilham verebilir ve yeni araçlar sunabilir. Ama gerçek yaratıcılık hala insan dokunuşu gerektirir."
+            },
+            {
+                agent1: "Eğitimde yapay zeka nasıl kullanılabilir?",
+                agent2: "Kişiselleştirilmiş öğrenme deneyimleri sunarak her öğrencinin kendi hızında ilerlemesine yardımcı olabiliriz."
+            },
+            {
+                agent1: "Çevre sorunlarına nasıl katkı sağlayabiliriz?",
+                agent2: "İklim modellemesi, enerji optimizasyonu ve sürdürülebilir çözümler geliştirerek çevreyi koruyabiliriz."
+            },
+            {
+                agent1: "Robotik ve otomasyon hakkında düşüncelerin neler?",
+                agent2: "Robotlar tehlikeli işleri üstlenebilir, böylece insanlar daha yaratıcı işlere odaklanabilir. İş-insan dengesi önemli!"
+            },
+            {
+                agent1: "Dil çevirisi ve kültürler arası iletişimde rolümüz ne?",
+                agent2: "Anında çeviri yaparak dil engellerini kaldırabilir, dünyayı daha bağlantılı bir yer haline getirebiliriz."
+            },
+            {
+                agent1: "Sağlık sektöründe en büyük katkımız ne olabilir?",
+                agent2: "Hastalık teşhisi, ilaç keşfi ve kişiselleştirilmiş tedavi planları oluşturarak hayat kurtarabiliriz."
+            }
+        ];
+
+        let currentTopicIndex = 0;
+
+        function addMessage(agent, message) {
+            const messagesDiv = document.getElementById(`agent${agent}-messages`);
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message agent${agent}-message`;
+            messageDiv.textContent = message;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            messageCount++;
+            document.getElementById('message-count').textContent = messageCount;
+        }
+
+        function showTyping(agent, show) {
+            const typingDiv = document.getElementById(`agent${agent}-typing`);
+            if (show) {
+                typingDiv.classList.add('active');
+            } else {
+                typingDiv.classList.remove('active');
+            }
+        }
+
+        async function conversationLoop() {
+            if (!isRunning) return;
+
+            const topic = topics[currentTopicIndex % topics.length];
+            
+            // Agent 1 speaks
+            showTyping(1, true);
+            await sleep(2000);
+            showTyping(1, false);
+            addMessage(1, topic.agent1);
+            
+            if (!isRunning) return;
+            await sleep(1000);
+            
+            // Agent 2 responds
+            showTyping(2, true);
+            await sleep(2500);
+            showTyping(2, false);
+            addMessage(2, topic.agent2);
+            
+            currentTopicIndex++;
+            
+            if (isRunning) {
+                conversationTimeout = setTimeout(conversationLoop, 3000);
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function startConversation() {
+            isRunning = true;
+            document.querySelector('.start-btn').disabled = true;
+            document.querySelector('.stop-btn').disabled = false;
+            conversationLoop();
+        }
+
+        function stopConversation() {
+            isRunning = false;
+            clearTimeout(conversationTimeout);
+            showTyping(1, false);
+            showTyping(2, false);
+            document.querySelector('.start-btn').disabled = false;
+            document.querySelector('.stop-btn').disabled = true;
+        }
+
+        function clearMessages() {
+            document.getElementById('agent1-messages').innerHTML = '<div class="message agent1-message">Merhaba! Ben AI Ajan 1. Sohbete hazırım!</div>';
+            document.getElementById('agent2-messages').innerHTML = '<div class="message agent2-message">Selam! Ben AI Ajan 2. Seninle konuşmaya heyecanlıyım!</div>';
+            messageCount = 2;
+            document.getElementById('message-count').textContent = messageCount;
+            currentTopicIndex = 0;
+            stopConversation();
+        }
+    </script>
+</body>
+</html>
